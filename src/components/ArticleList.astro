@@ -1,9 +1,11 @@
 ---
 interface Props {
   headingLevel?: 2 | 3;
+  /** grid: 3列のグリッド / scroll: 横スクロール */
+  layout?: 'grid' | 'scroll';
 }
 
-const { headingLevel = 3 } = Astro.props;
+const { headingLevel = 3, layout = 'grid' } = Astro.props;
 const articles = [
   {
     title: '自己紹介',
@@ -11,9 +13,15 @@ const articles = [
     url: 'https://note.com/grand_llama9104/n/nd34714114eed',
     image: 'https://assets.st-note.com/production/uploads/images/285569756/rectangle_large_type_2_642dec55b98a50094309e3aa75db2854.jpeg?fit=bounds&quality=85&width=1280',
   },
+  {
+    title: 'TOEIC L&Rで700点台を目指す人へ',
+    description: 'TOEICの得点を伸ばすために実践した勉強法',
+    url: 'https://note.com/grand_llama9104/n/n2781fa31b871',
+    image: 'https://assets.st-note.com/production/uploads/images/330276326/rectangle_large_type_2_ad1bda6a23f474de8f9ccd146b97ba2e.png?fit=bounds&quality=85&width=1280',
+  },
 ];
 ---
-<div class="content-section">
+<div class:list={['article-list', layout]}>
   {articles.map(article => (
     <a class="featured-work" href={article.url} target="_blank" rel="noopener noreferrer">
       <div class="work-image"><img src={article.image} alt="" loading="lazy" /></div>
@@ -26,3 +34,79 @@ const articles = [
     </a>
   ))}
 </div>
+
+<style>
+  .article-list {
+    display: grid;
+    gap: var(--space-24);
+  }
+
+  /* 記事ページ: 横に3つずつ並べる */
+  .article-list.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* ホーム: 3枚分の幅で横スクロール */
+  .article-list.scroll {
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 2 * var(--space-24)) / 3);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--space-16);
+  }
+
+  .article-list.scroll .featured-work {
+    scroll-snap-align: start;
+  }
+
+  /* スクロール領域の端でフォーカス枠が切れないよう内側に描く */
+  .article-list.scroll .featured-work:focus-visible {
+    outline-offset: calc(-1 * var(--space-4));
+  }
+
+  /* カードの高さは固定せず、中身に合わせる */
+  .article-list .featured-work {
+    max-width: none;
+    aspect-ratio: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  /* noteのサムネイル比率 (1280:670) に合わせて切れないようにする */
+  .article-list .work-image img {
+    aspect-ratio: 1280 / 670;
+  }
+
+  .article-list .work-copy {
+    justify-content: start;
+  }
+
+  .article-list h2,
+  .article-list h3 {
+    font-size: 18px;
+  }
+
+  @media (max-width: 960px) {
+    .article-list.grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .article-list.scroll {
+      grid-auto-columns: calc((100% - var(--space-24)) / 2);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .article-list.grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .article-list.scroll {
+      grid-auto-columns: 85%;
+    }
+
+    .article-list .work-image {
+      aspect-ratio: auto;
+    }
+  }
+</style>
