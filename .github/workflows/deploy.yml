@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
+  schedule:
+    # GitHub の草を毎日更新するため、毎日 0:00 JST に再ビルド
+    - cron: '0 15 * * *'
   workflow_dispatch:
 
 permissions:

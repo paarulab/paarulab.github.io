@@ -9,6 +9,7 @@
 :root {
   --space-4: 4px; --space-8: 8px; --space-16: 16px; --space-24: 24px; --space-32: 32px; --space-48: 48px; --space-64: 64px; --space-96: 96px;
   --bg-color: #f4effb; --text-color: #403452; --accent-color: #8060a7; --border-color: #dfd2ee;
+  --grass-0: #eee6f6; --grass-1: #d5bfe9; --grass-2: #b597d6; --grass-3: #8f6bb8; --grass-4: #66468c;
 }
 html { scroll-behavior: smooth; scroll-padding-top: 120px; }
 body { margin: 0; font-family: "Nunito", "Zen Maru Gothic", sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased; color: var(--text-color); background: radial-gradient(ellipse at 85% 8%, #e2d3f5 0, transparent 45%), var(--bg-color); }
@@ -70,7 +71,7 @@ h2 { font-size: 25px; font-weight: 700; letter-spacing: .03em; }
 .profile-picture { display: grid; justify-items: center; gap: var(--space-24); }.profile-picture img { width: 200px; max-width: 100%; height: auto; border: 8px solid #eae0f6; border-radius: 50%; }.profile-copy h2 { font-size: 36px; }.profile-copy h2 span { font-size: 16px; color: #776886; }.profile-copy .school { color: var(--accent-color) !important; }.text-link { display: inline-flex; align-items: center; gap: var(--space-24); min-height: 48px; font-size: 13px; color: var(--accent-color); }.text-link:hover { text-decoration: underline; }
 .section-symbol { font-size: 40px; color: #9677b7; }.interest-tags { display: flex; flex-wrap: wrap; gap: var(--space-8); }.interest-tags span { border: 1px solid var(--border-color); background: #fdfaff; border-radius: 100px; padding: var(--space-8) var(--space-16); font-size: 13px; }
 .music-note { display: flex; gap: var(--space-24); align-items: center; padding: var(--space-24); background: #eae1f5; border-radius: 16px; }.music-note > div:last-child { display: grid; gap: var(--space-8); }.music-note h3 { font-weight: 800; }.music-note p { font-size: 12px; color: #71617f; }.record { display: grid; place-items: center; width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; background: repeating-radial-gradient(#514362 0 2px, #665576 3px 4px); }.record span { width: 20px; height: 20px; border: 7px solid #bba2d7; background: #eae1f5; border-radius: 50%; }
-.timeline { list-style: none; padding: 0 0 0 var(--space-24); margin: 0; border-left: 1px solid #d5bfe9; display: grid; gap: var(--space-32); }.timeline li { position: relative; display: grid; gap: var(--space-8); }.timeline li::before { content: ''; position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #a084bf; top: 6px; left: -29px; }.timeline time { font-size: 12px; font-weight: 800; color: var(--accent-color); }.timeline h3 { font-size: 15px; font-weight: 700; }.timeline p { color: #776886; font-size: 12px; line-height: 1.8; }
+.timeline { position: relative; list-style: none; padding: 0 0 0 var(--space-32); margin: 0; display: grid; gap: var(--space-24); }.timeline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: #d5bfe9; }.timeline li { position: relative; display: grid; gap: var(--space-4); }.timeline li::before { content: ''; position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #a084bf; top: 6px; left: calc(-1 * var(--space-32)); }.timeline time { font-size: 12px; font-weight: 800; color: var(--accent-color); }.timeline h3 { font-size: 15px; font-weight: 700; }.timeline p { color: #776886; font-size: 12px; line-height: 1.8; }
 .about-closing { display: flex; justify-content: space-between; align-items: center; gap: var(--space-24); border-top: 1px solid var(--border-color); padding-top: var(--space-32); }.about-closing p { font-size: 20px; }
 @media (max-width: 700px) {
   .listing-page .content-section { grid-template-columns: minmax(0, 1fr); }
@@ -95,7 +96,7 @@ body {
 .ghost-atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
 .ghost-haze { position: absolute; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, #d2bee64d, transparent 70%); }
 .ghost-haze:first-child { top: 160px; right: -100px; }
-.ghost-haze:nth-child(2) { top: 60%; left: -160px; background: radial-gradient(circle, #afd9cd40, transparent 70%); }
+.ghost-haze:nth-child(2) { top: 60%; left: -160px; }
 .background-stars {
   position: absolute;
   top: 100px;

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ArticleList from '../components/ArticleList.astro';
+import ContributionGraph from '../components/ContributionGraph.astro';
 import projects from '../data/projects.json';
 ---
 <Layout title="paaru - Top" description="paaruのホームページ">
@@ -9,10 +10,10 @@ import projects from '../data/projects.json';
       <div class="hero-copy">
         <h1>paaru</h1>
         <p class="intro">#UEC25 #I類 #情報系<br />制作物やブログを載せていきます</p>
-        <div class="recently-status" aria-label="Recently: 2Dゲーム開発中 with Godot Engine">
+        <div class="recently-status" aria-label="Recently: 2Dゲーム開発、HPアップデートなど">
           <span class="recently-moon" aria-hidden="true"></span>
           <span class="recently-label">RECENTLY</span>
-          <span class="recently-text">2Dゲーム開発中 with Godot Engine</span>
+          <span class="recently-text">2Dゲーム開発、HPアップデートなど</span>
         </div>
         <a class="pill-link hero-about-link" href="/about">ABOUT <span aria-hidden="true">↗</span></a>
       </div>
@@ -31,6 +32,7 @@ import projects from '../data/projects.json';
     </section>
     <div class="home-bottom">
       <section id="articles" class="content-section"><div class="section-heading"><div><h2 class="english-heading">ARTICLES</h2></div></div><ArticleList layout="scroll" /></section>
+      <ContributionGraph user="paarulab" />
     </div>
     <div class="site-note page-age">
       <p class="page-age-text">このページができてから<span class="counting-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span><strong class="page-age-count" id="page-age-count">0日</strong></p>

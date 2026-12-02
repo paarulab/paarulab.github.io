@@ -1,12 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+// 新しい順。visibleCount 件目までを最初から表示し、それより古いものは「↓」で開く
+const timeline = [
+  { date: '2026.09', title: '自サイト公開' },
+  { date: '2026.09', title: 'メディア情報学プログラム 所属' },
+  { date: '2026.06', title: '初note執筆' },
+  { date: '2025.09', title: '電早ラグビー部のホームページをリニューアル' },
+  { date: '2025.04', title: '電気通信大学 入学' },
+  { date: '2024.04', title: '基本情報技術者試験 合格' },
+  { date: '2024.02', title: 'ITパスポート 合格' },
+];
+const visibleCount = 4;
 ---
 <Layout title="paaru - About" description="paaruについて">
   <div class="page-shell about-page">
     <div class="page-title"><h1 class="english-heading">ABOUT</h1></div>
     <section class="profile-panel">
       <div class="profile-picture"><img src="/mysite_icon.jpg" alt="ぱーるのアイコン" width="240" height="240" /><span class="small-label">Try it, no regrets.</span></div>
-      <div class="profile-copy"><h2>paaru <span>（ぱーる）</span></h2><p class="school">電気通信大学 情報理工学域I類 2年生</p><p>多趣味人間です。電通大で情報系の勉強を楽しんでいます。<br />サイトのデザインはドラパルトのゴーストタイプっぽさと月夜をイメージしてみました。<br />自分の制作物や記録を載せていけたらいいなと思っています。気楽に見てもらえたら嬉しいです。</p></div>
+      <div class="profile-copy"><h2>paaru <span>（ぱーる）</span></h2><p class="school">電気通信大学 情報理工学域I類 2年生</p><p>多趣味人間です。電通大で情報系の勉強を楽しんでいます。<br />サイトのデザインはドラパルトのゴーストタイプっぽさと月夜をイメージしてみました。<br />自分の制作物や記録を載せていけたらいいなと思っています。</p><div class="qualifications"><h3>所有資格</h3><ul><li>ITパスポート</li><li>基本情報技術者試験</li></ul></div></div>
     </section>
     <div class="about-columns">
       <section class="content-section">
@@ -15,7 +27,7 @@ import Layout from '../layouts/Layout.astro';
           <div class="interest-item">
             <h3>プログラミング</h3>
             <dl>
-              <div><dt>経験</dt><dd>Python、C言語、JavaScript、Small Basic</dd></div>
+              <div><dt>経験</dt><dd>Python、C言語、Java、JavaScript、Small Basic</dd></div>
               <div><dt>勉強中</dt><dd>C++</dd></div>
             </dl>
           </div>
@@ -33,7 +45,156 @@ import Layout from '../layouts/Layout.astro';
           </div>
         </div>
       </section>
-      <section class="content-section"><div class="section-heading"><div><h2>TIMELINE</h2></div></div><ol class="timeline"><li><time datetime="2026-09">2026.09</time><h3>自サイト公開</h3></li><li><time datetime="2026-06">2026.06</time><h3>初note執筆</h3></li><li><time datetime="2025-04">2025.04</time><h3>電気通信大学 入学</h3></li></ol></section>
+      <section class="content-section">
+        <div class="section-heading"><div><h2>TIMELINE</h2></div></div>
+        <div class="timeline-wrap">
+          <ol class="timeline" id="timeline-list" data-collapsed>
+            {timeline.map((item, i) => (
+              <li class:list={{ 'timeline-older': i >= visibleCount }}>
+                <time datetime={item.date.replace('.', '-')}>{item.date}</time>
+                <h3>{item.title}</h3>
+              </li>
+            ))}
+          </ol>
+          {timeline.length > visibleCount && (
+            <button class="timeline-toggle" type="button" aria-controls="timeline-list" aria-expanded="false" aria-label="昔の履歴を見る">
+              <span class="timeline-toggle-text" aria-hidden="true">閉じる</span>
+              <svg class="timeline-toggle-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </section>
     </div>
   </div>
 </Layout>
+
+<style>
+  .profile-panel {
+    padding-block: var(--space-64);
+  }
+
+  .qualifications {
+    display: grid;
+    gap: var(--space-8);
+    width: 100%;
+    padding-top: var(--space-24);
+    border-top: 1px solid var(--border-color);
+  }
+
+  .qualifications h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-color);
+  }
+
+  .qualifications ul {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding-left: var(--space-24);
+    font-size: 14px;
+    line-height: 1.9;
+    color: #71617f;
+  }
+
+  @media (max-width: 700px) {
+    .profile-panel {
+      padding-block: var(--space-48);
+    }
+  }
+
+  .timeline-wrap {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-16);
+  }
+
+  /* 閉じている間: 5件目だけ下に向かってフェードさせて「続きがある」ことを示し、6件目以降は非表示 */
+  .timeline[data-collapsed] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-64)), transparent);
+  }
+
+  .timeline[data-collapsed] .timeline-older ~ .timeline-older {
+    display: none;
+  }
+
+  .timeline:not([data-collapsed]) .timeline-older ~ .timeline-older {
+    animation: timeline-reveal .3s ease-out;
+  }
+
+  @keyframes timeline-reveal {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* 枠なしの「V」字矢印。開いているときは上向き＋左に「閉じる」 */
+  .timeline-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent-color);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .timeline-toggle-text {
+    display: none;
+  }
+
+  .timeline-toggle[aria-expanded='true'] .timeline-toggle-text {
+    display: inline;
+  }
+
+  .timeline-toggle-icon {
+    transition: transform .3s;
+  }
+
+  .timeline-toggle:hover .timeline-toggle-icon {
+    transform: translateY(2px);
+  }
+
+  .timeline-toggle[aria-expanded='true'] .timeline-toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  .timeline-toggle[aria-expanded='true']:hover .timeline-toggle-icon {
+    transform: rotate(180deg) translateY(2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline:not([data-collapsed]) .timeline-older ~ .timeline-older,
+    .timeline-toggle-icon {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const list = document.getElementById('timeline-list');
+  const toggle = document.querySelector<HTMLButtonElement>('.timeline-toggle');
+
+  toggle?.addEventListener('click', () => {
+    if (!list) return;
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    // 開閉の前後でタイムラインの画面上の位置を揃え、見ている場所が動かないようにする
+    // （ブラウザのスクロールアンカリングによる自動スクロールも打ち消す）
+    const topBefore = list.getBoundingClientRect().top;
+
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    toggle.setAttribute('aria-label', expanded ? '昔の履歴を見る' : '昔の履歴を閉じる');
+    list.toggleAttribute('data-collapsed', expanded);
+
+    const shift = list.getBoundingClientRect().top - topBefore;
+    if (shift !== 0) window.scrollBy({ top: shift, behavior: 'instant' });
+  });
+</script>

@@ -1,0 +1,206 @@
+---
+// GitHub の contribution graph（草）をビルド時に取得して描画する。
+// 取得に失敗した場合はセクションごと表示しない（ビルドは止めない）。
+interface Props {
+  user: string;
+}
+
+const { user } = Astro.props;
+
+interface Day {
+  date: string;
+  level: number;
+  count: number;
+}
+
+let days: Day[] = [];
+let total: number | null = null;
+
+try {
+  const res = await fetch(`https://github.com/users/${user}/contributions`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const html = await res.text();
+
+  const counts = new Map<string, number>();
+  for (const m of html.matchAll(/<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g)) {
+    const n = m[2].match(/^(\d+) contributions?/);
+    counts.set(m[1], n ? Number(n[1]) : 0);
+  }
+
+  for (const m of html.matchAll(/<td[^>]*ContributionCalendar-day[^>]*>/g)) {
+    const tag = m[0];
+    const date = tag.match(/data-date="([^"]+)"/)?.[1];
+    const level = tag.match(/data-level="(\d)"/)?.[1];
+    const id = tag.match(/\bid="([^"]+)"/)?.[1];
+    if (!date || level === undefined) continue;
+    days.push({ date, level: Number(level), count: (id && counts.get(id)) || 0 });
+  }
+  days.sort((a, b) => a.date.localeCompare(b.date));
+
+  const heading = html.match(/id="js-contribution-activity-description"[^>]*>\s*([\d,]+)\s*contribution/);
+  total = heading ? Number(heading[1].replace(/,/g, '')) : days.reduce((sum, d) => sum + d.count, 0);
+} catch (error) {
+  console.warn(`[ContributionGraph] GitHub の草を取得できませんでした: ${error}`);
+  days = [];
+}
+
+// 日曜始まりの週ごとにまとめる（先頭週は曜日に合わせて空セルで埋める）
+const weeks: (Day | null)[][] = [];
+if (days.length > 0) {
+  const firstWeekday = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
+  const cells: (Day | null)[] = [...Array(firstWeekday).fill(null), ...days];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+}
+
+// 月が変わった週の列に月ラベルを付ける
+const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+let lastMonth = -1;
+const monthLabels = weeks.map((week, i) => {
+  const first = week.find((d): d is Day => d !== null);
+  if (!first) return '';
+  const month = Number(first.date.slice(5, 7)) - 1;
+  if (month === lastMonth) return '';
+  lastMonth = month;
+  // 先頭列が月の後半から始まる場合はラベルが詰まるので省略
+  return i === 0 && Number(first.date.slice(8, 10)) > 14 ? '' : monthNames[month];
+});
+
+function describe(day: Day) {
+  const [y, m, d] = day.date.split('-').map(Number);
+  return `${y}年${m}月${d}日: ${day.count}件`;
+}
+---
+{weeks.length > 0 && (
+  <section class="content-section contribution-section" aria-labelledby="contribution-heading">
+    <div class="section-heading">
+      <div>
+        <h2 id="contribution-heading" class="english-heading">ACTIVITY</h2>
+      </div>
+      <p class="section-caption">GitHub · 過去1年で {total} contributions</p>
+    </div>
+    <div class="contribution-card">
+      <div class="contribution-scroll" data-contribution-scroll>
+        <div
+          class="contribution-graph"
+          role="img"
+          aria-label={`GitHubの草: 過去1年で${total}件のcontribution`}
+          style={`--weeks: ${weeks.length}`}
+        >
+          <div class="months" aria-hidden="true">
+            {monthLabels.map(label => <span>{label}</span>)}
+          </div>
+          <div class="weekdays" aria-hidden="true">
+            <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+          </div>
+          <div class="days" aria-hidden="true">
+            {weeks.flat().map(day =>
+              day ? <span class="day" data-level={day.level} title={describe(day)}></span> : <span class="day empty"></span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  // スマホでは横スクロールになるので、最新の日付（右端）を初期表示にする
+  for (const el of document.querySelectorAll<HTMLElement>('[data-contribution-scroll]')) {
+    el.scrollLeft = el.scrollWidth;
+  }
+</script>
+
+<style>
+  .contribution-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding: var(--space-24);
+    background: #fdfaff;
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+  }
+
+  .contribution-scroll {
+    overflow-x: auto;
+    padding-bottom: var(--space-4);
+  }
+
+  .contribution-graph {
+    --cell: 12px;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      '. months'
+      'weekdays days';
+    column-gap: var(--space-8);
+    row-gap: var(--space-4);
+    width: max-content;
+    margin-inline: auto;
+  }
+
+  .months,
+  .days {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), var(--cell));
+    gap: var(--space-4);
+  }
+
+  .months {
+    grid-area: months;
+  }
+
+  .months span {
+    font-size: 10px;
+    line-height: 1;
+    color: var(--color-muted);
+    white-space: nowrap;
+    overflow: visible;
+    width: var(--cell);
+  }
+
+  .weekdays {
+    grid-area: weekdays;
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    gap: var(--space-4);
+  }
+
+  .weekdays span {
+    font-size: 10px;
+    line-height: var(--cell);
+    color: var(--color-muted);
+  }
+
+  .days {
+    grid-area: days;
+    grid-template-rows: repeat(7, var(--cell));
+    grid-auto-flow: column;
+  }
+
+  .day {
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 3px;
+    background: var(--grass-0);
+  }
+
+  .day.empty {
+    background: transparent;
+  }
+
+  .day[data-level='1'] { background: var(--grass-1); }
+  .day[data-level='2'] { background: var(--grass-2); }
+  .day[data-level='3'] { background: var(--grass-3); }
+  .day[data-level='4'] { background: var(--grass-4); }
+
+  @media (max-width: 700px) {
+    .contribution-card {
+      padding: var(--space-16);
+    }
+
+    .contribution-graph {
+      margin-inline: 0;
+    }
+  }
+</style>
