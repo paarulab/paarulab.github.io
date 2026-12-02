@@ -10,16 +10,21 @@ const articles = [
   {
     title: '自己紹介',
     description: '初note、記事第1号',
+    date: '2026-06-15',
     url: 'https://note.com/grand_llama9104/n/nd34714114eed',
     image: 'https://assets.st-note.com/production/uploads/images/285569756/rectangle_large_type_2_642dec55b98a50094309e3aa75db2854.jpeg?fit=bounds&quality=85&width=1280',
   },
   {
     title: 'TOEIC L&Rで700点台を目指す人へ',
     description: 'TOEICの得点を伸ばすために実践した勉強法',
+    date: '2026-10-30',
     url: 'https://note.com/grand_llama9104/n/n2781fa31b871',
     image: 'https://assets.st-note.com/production/uploads/images/330276326/rectangle_large_type_2_ad1bda6a23f474de8f9ccd146b97ba2e.png?fit=bounds&quality=85&width=1280',
   },
 ];
+
+// 新しい記事ほど左（先頭）に並べる
+articles.sort((a, b) => b.date.localeCompare(a.date));
 ---
 <div class:list={['article-list', layout]}>
   {articles.map(article => (
@@ -28,6 +33,7 @@ const articles = [
       <div class="work-copy">
         <p class="eyebrow">NOTE</p>
         {headingLevel === 2 ? <h2>{article.title}</h2> : <h3>{article.title}</h3>}
+        <time class="article-date" datetime={article.date}>{article.date.replaceAll('-', '.')}</time>
         <p>{article.description}</p>
         <span class="work-action">記事を読む <span aria-hidden="true">↗</span></span>
       </div>
@@ -52,7 +58,8 @@ const articles = [
     grid-auto-columns: calc((100% - 2 * var(--space-24)) / 3);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding-bottom: var(--space-16);
+    /* ホバーで浮いたカードの上端が切れないよう上にも余白を取る */
+    padding-block: var(--space-4) var(--space-16);
   }
 
   .article-list.scroll .featured-work {
@@ -84,6 +91,13 @@ const articles = [
   .article-list h2,
   .article-list h3 {
     font-size: 18px;
+  }
+
+  .article-date {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--accent-color);
   }
 
   @media (max-width: 960px) {

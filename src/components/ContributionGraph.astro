@@ -74,9 +74,9 @@ function describe(day: Day) {
   <section class="content-section contribution-section" aria-labelledby="contribution-heading">
     <div class="section-heading">
       <div>
-        <h2 id="contribution-heading" class="english-heading">ACTIVITY</h2>
+        <h2 id="contribution-heading" class="english-heading">GITHUB</h2>
       </div>
-      <p class="section-caption">GitHub · 過去1年で {total} contributions</p>
+      <p class="section-caption">過去1年で {total} contributions</p>
     </div>
     <div class="contribution-card">
       <div class="contribution-scroll" data-contribution-scroll>
@@ -111,6 +111,11 @@ function describe(day: Day) {
 </script>
 
 <style>
+  /* 他のセクション見出し（最大36px）より一段階小さく */
+  .contribution-section .section-heading h2.english-heading {
+    font-size: clamp(22px, 3vw, 28px);
+  }
+
   .contribution-card {
     display: flex;
     flex-direction: column;
