@@ -11,7 +11,7 @@
 ## プロジェクト構造
 ```
 src/
-  pages/      # ルート (index.astro, projects.astro, ...)
+  pages/      # ルート (index.astro, works.astro, ...)
   components/ # 再利用コンポーネント (Button.astro, ...)
   layouts/    # 共通レイアウト (Layout.astro)
   styles/     # グローバルCSS (global.css)
